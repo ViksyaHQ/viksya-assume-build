@@ -1,0 +1,65 @@
+{
+  "_note": "Illustrative values only. Format reference for the session JSON passed to the script. Keys are used only for the products in scope.",
+  "_status": "complete",
+  "program_config": {
+    "program_name": "Consultant Demo Program",
+    "evaluation_horizon_years": 3,
+    "discount_rate": 0.12,
+    "benefit_ramp_y1": 0.4,
+    "benefit_ramp_y2": 0.8,
+    "benefit_ramp_y3plus": 1
+  },
+  "costs": {
+    "platform_licenses_setup": [
+      "100000",
+      "0"
+    ]
+  },
+  "benefits": {
+    "fte_time_savings": "41400"
+  },
+  "scenario_levers": {
+    "discount_rate": [
+      "0.14",
+      "0.12",
+      "0.1"
+    ]
+  },
+  "market_config": {
+    "deployment_market": "India",
+    "usd_exchange_rate": 90,
+    "primary_language": "Hindi"
+  },
+  "settings": {
+    "organisation_name": "Demo Client (Anon)"
+  },
+  "rate_card_overrides": {
+    "data_scientist": {
+      "daily_rate": 500
+    }
+  },
+  "project_setup": {
+    "project_name": "Consultant Demo - Use Case Bundle"
+  },
+  "effort_activities": {
+    "10": {
+      "D": 2,
+      "E": 0,
+      "F": 3
+    }
+  },
+  "non_linearity": {
+    "data_readiness_score": 3
+  },
+  "assumption_register_rows": [
+    {
+      "ID": "A1",
+      "Use case": "All",
+      "Category": "Financial",
+      "Description": "Discount rate",
+      "Likely": "12%",
+      "Source type": "Client estimate",
+      "Confidence": "Medium"
+    }
+  ]
+}
