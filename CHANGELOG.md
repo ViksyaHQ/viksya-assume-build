@@ -4,6 +4,11 @@ All notable changes to this skill are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/) and
 [Semantic Versioning](https://semver.org/).
 
+## [1.1.2] — 2026-12-21
+
+### Fixed
+- `reference/rate-card.md`: removed two internal authoring notes that had been published. The rate-card disclosure instruction and the time-saved section now give neutral guidance: Viksya defaults are disclosed as such, and a user's own sourced figure is recorded as `Benchmark` with source and date.
+
 ## [1.1.1] — 2026-12-19
 
 ### Changed

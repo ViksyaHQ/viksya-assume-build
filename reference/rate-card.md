@@ -11,8 +11,7 @@ sourced lookup (Choice C) and records the result here for that session only
 This is the Estimation Model's own built-in rate card (`SETTINGS` tab,
 `B16:D23`), carried over as-is. **These are Viksya's defaults, not
 independently sourced benchmarks** — say this explicitly when showing it to
-the user, per Harsh's decision to use it as the seed but disclose its
-origin.
+the user, so the origin of every seeded figure is clear.
 
 | Role | Daily Rate (USD, all-in) | Default Allocation % |
 |---|---|---|
@@ -74,5 +73,6 @@ user:
 | Customer support (tier-1 triage) | 15–30% |
 | Decision support / analysis | 10–25% |
 
-Harsh: if you have a better sourced table (a named report with a specific
-number, not a masked statistic), send it and I'll replace this section.
+If the user has a sourced figure for a task type (a named report with a
+specific number, not a masked statistic), use it instead and record it as
+`Source type: Benchmark` with the source and retrieval date.
