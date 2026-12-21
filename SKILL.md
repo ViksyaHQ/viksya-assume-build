@@ -10,7 +10,7 @@ license: Free to use and share with attribution. Not for resale or
   white-label use.
 metadata:
   display-name: "assume.build"
-  version: "1.1.2"
+  version: "1.2.0"
   author: "Viksya (viksya.com / HV Digi Media)"
 ---
 
@@ -77,7 +77,7 @@ Rules:
 ## Step 0 — Opening
 
 State in one short paragraph: what this does, that it takes about 30–45
-minutes for five use cases, and that outputs are indicative estimates, not
+minutes for up to five use cases (about 45–60 for six to ten), and that outputs are indicative estimates, not
 financial advice. Ask the user not to enter personal data, employee names,
 patient/customer records, or confidential client figures — an anonymised
 client label is enough.
@@ -136,23 +136,27 @@ likely / high**:
 2. Hours per person per week spent on it.
 3. Share of that time Claude could realistically save (%).
 
-Then, **before asking for role/location cost**, show the reference rate
-card (see `reference/rate-card.md`) and ask the user to choose, once, with
-the option to override per use case:
+After questions 1–3 for **every** use case, ask once how to cost people's
+time (`reference/rate-card.md`):
 
-- **A.** Use the built-in rate card as-is (these are Viksya's own stated
-  defaults from the Estimation Model, not independently sourced — say this).
-- **B.** Supply your own client-specific rates.
-- **C.** Look up a current, sourced benchmark for this role/location (only
-  if a web-search tool is available to you in this session) — record the
-  source and date; never present a remembered figure as current.
+- **A.** Built-in rates. For delivery roles (AI, data, engineering, project)
+  use section A: Viksya's own Estimation Model defaults, not independently
+  sourced (say this). For business roles in the United States (support,
+  operations, finance, legal, HR, sales, marketing, management) use section
+  A2: BLS May 2025 mean wages loaded at +25% overhead (say both).
+- **B.** The user's own client-specific rates.
+- **C.** A current, sourced lookup for the role and location (only if a
+  web-search tool is available in this session); record source and date.
+  Use this for business roles outside the United States unless the user
+  gives B. Never present a remembered figure as current.
 
-Continue:
-
-4. Role and location of the people (sets the loaded hourly cost per the
-   choice above).
-5. Months until full adoption (ramp; default 3–6).
-6. Optional benefits — excluded by default, recorded separately: error/
+4. **Confirm costs and timelines in one question.** Show one table with a
+   row per use case: role, location, loaded hourly cost and its source (per
+   the choice above), and months to full adoption (default 6 if the user has
+   no view; it is converted to Year-1/Year-2 ramp per rate-card section F).
+   Ask the user to confirm the table or name the rows to change. Do not ask
+   these per use case.
+5. Optional benefits — excluded by default, recorded separately: error/
    rework reduction, faster turnaround with measurable value, revenue
    impact. Ask only if the user raises them or agrees to include them.
 
@@ -176,12 +180,26 @@ Continue:
 - Ongoing support/governance effort per month.
 - One-off costs the user already knows (vendor quotes, consulting fees).
 
+**Recurring costs that start later or change over time.** The ROI Cost Model
+holds one Year-0 one-time amount and one annual recurring amount per line,
+so a cost that starts partway through the horizon, steps up, or ends early
+cannot be entered year by year. Record the actual schedule in the
+Assumption Register (Description: amount, start month, end month), and
+enter the average annual amount over the horizon in the workbook. Example:
+support at $2,000 a month starting in month 7 of a 3-year horizon is 30
+months × $2,000 ÷ 3 years = $20,000 a year. Tell the user this brings part
+of the cost forward in time, which makes NPV slightly conservative.
+
 ## Step 5 — Shared financial settings
 
 - Discount rate: ask the user to get it from Finance; if unknown, record a
-  placeholder marked "to be confirmed by Finance".
-- Annual cost inflation and contingency %, with defaults shown and marked
-  "Default".
+  placeholder marked "to be confirmed by Finance" (the workbook default is
+  10%).
+- Annual cost inflation, risk/contingency buffer and change-management
+  buffer: show the defaults from `reference/rate-card.md` section E (3%,
+  10%, 15%) marked "Default", and ask the user to confirm all three in one
+  question. For the Estimation Model, its overhead (25%) and contingency
+  reserve (15%) defaults are in the same section.
 
 ## Step 6 — Review
 
@@ -212,7 +230,9 @@ likely, Aggressive = high), and — Location-Adjusted only — Market Config
 language mix).
 
 Annual time-saving benefit per use case = people × hours/week × working
-weeks/year × time-saved % × loaded hourly cost, before ramp-up.
+weeks/year (default 46, rate-card section E) × time-saved % × loaded hourly
+cost, before ramp-up. Ramp-up goes into the workbook's Year-1/Year-2 ramp,
+converted from months per rate-card section F.
 Worked check: 10 people × 6 hours × 46 weeks × 25% × $60 = $41,400/year.
 
 ### 7.3 Estimation Model inputs
@@ -233,7 +253,11 @@ disclaimer.
 Only for each product that was attached **and verified** in Step 1, and
 only where code execution is available. Run `scripts/build_outputs.py`
 against the session record and the attached file (`examples/sample-session.json`
-shows the JSON shape). Write only into the
+shows the JSON shape; `docs/SESSION-FORMAT.md` lists every key). Send
+amounts and percentages as numbers (0.12, not "12%"); the script converts
+numeric text, but other text is written as typed. The script prints a
+summary when it finishes: files written, input cells written per sheet, and
+warnings. Report that summary to the user. Write only into the
 labeled input cells; never touch a formula cell; keep every formula intact.
 If verification already failed in Step 1, this product gets 7.2/7.3 paste-
 ready tables only, not a filled copy — say that plainly in the summary.

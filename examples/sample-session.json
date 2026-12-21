@@ -1,5 +1,5 @@
 {
-  "_note": "Illustrative values only. Format reference for the session JSON passed to the script. Keys are used only for the products in scope.",
+  "_note": "Illustrative values only. Format reference for the session JSON passed to the script; see docs/SESSION-FORMAT.md for every key. Send amounts and percentages as numbers.",
   "_status": "complete",
   "program_config": {
     "program_name": "Consultant Demo Program",
@@ -11,18 +11,18 @@
   },
   "costs": {
     "platform_licenses_setup": [
-      "100000",
-      "0"
+      100000,
+      0
     ]
   },
   "benefits": {
-    "fte_time_savings": "41400"
+    "fte_time_savings": 41400
   },
   "scenario_levers": {
     "discount_rate": [
-      "0.14",
-      "0.12",
-      "0.1"
+      0.14,
+      0.12,
+      0.1
     ]
   },
   "market_config": {

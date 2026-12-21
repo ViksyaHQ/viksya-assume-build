@@ -4,6 +4,23 @@ All notable changes to this skill are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/) and
 [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] — 2026-12-21
+
+### Added
+- `reference/rate-card.md` section A2: business-role hourly rates for the United States (support, operations, finance, legal, HR, sales, marketing, management) from BLS Occupational Employment and Wage Statistics, May 2025, with a loaded figure at +25% overhead. Other countries go through the user's own rates or a sourced lookup.
+- Section E: the workbooks' own default values (inflation 3%, risk contingency 10%, change-management buffer 15%, ramp 40% / 80% / 100%, What-If levers, overhead 25%, estimation contingency 15%, 8 hours × 5 days) and a 46-week working year.
+- Section F: how to convert months to full adoption into Year-1 and Year-2 ramp, with a table, and how to combine use cases into the single programme ramp.
+- `docs/SESSION-FORMAT.md`: every session JSON key and the cell it writes, generated from the script.
+- The script prints a summary on completion: files written, input cells written per sheet, warnings.
+
+### Changed
+- Step 3: role, location, rate and months to adoption are confirmed for all use cases in one table instead of two questions per use case. Inflation and both buffers are confirmed together in Step 5. Time estimate: 30–45 minutes for up to five use cases, 45–60 for six to ten.
+- Step 4: how to enter a recurring cost that starts partway through the horizon or changes over time.
+
+### Fixed
+- Amounts sent as text (for example "41400" or "12%") were written into the workbook as text, which formulas do not add up. They are now written as numbers. The sample session uses numbers.
+- ROI Calculator v1.1 files failed verification because Program Config C28 (Composite Risk Score) is a typed value in the shipped workbook, not a formula. It is no longer checked for the standard edition; the Location-Adjusted Edition still is.
+
 ## [1.1.2] — 2026-12-21
 
 ### Fixed

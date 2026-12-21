@@ -73,7 +73,7 @@ The skill never stores anything beyond the session and never contacts any servic
 Some agent runners (for example OpenClaw-style runners) expect a single-line JSON metadata block instead of YAML frontmatter. Replace the frontmatter at the top of `SKILL.md` with:
 
 ```json
-{"name": "assume.build", "version": "1.1.2", "description": "Turns missing data into a sourced Assumption Register and paste-ready inputs for Viksya's ROI and Estimation workbooks.", "author": "Viksya (viksya.com / HV Digi Media)", "license": "Free to use and share with attribution. Not for resale or white-label use."}
+{"name": "assume.build", "version": "1.2.0", "description": "Turns missing data into a sourced Assumption Register and paste-ready inputs for Viksya's ROI and Estimation workbooks.", "author": "Viksya (viksya.com / HV Digi Media)", "license": "Free to use and share with attribution. Not for resale or white-label use."}
 ```
 
 Keep the body unchanged.

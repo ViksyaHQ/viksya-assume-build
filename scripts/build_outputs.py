@@ -21,8 +21,10 @@ labeled input cells. Nothing here reads or reproduces a formula's content
 beyond checking that a cell IS a formula (starts with "=") for
 verification purposes.
 
-Usage (illustrative — called by the skill's build step, not run directly
-for the user):
+Usage (called by the skill's build step, not run directly for the user).
+The session JSON format is documented in docs/SESSION-FORMAT.md. On
+completion the script prints a summary to stdout: files written, input
+cells written per sheet, and any warnings.
 
     python build_outputs.py --session session.json \
         --roi attached_roi_copy.xlsx \
@@ -74,6 +76,13 @@ EST_SHEETS = [
 ROI_FORMULA_SENTINELS = {
     "⚙️ Program Config": ["C28", "C29", "C35", "C36", "C37"],
 }
+# ROI Calculator v1.1 ships Program Config C28 (Composite Risk Score) as a typed
+# value, not a formula, so C28 is not a sentinel for the standard edition. The
+# Location-Adjusted Edition calculates it (=SUM(C23:C27)) and keeps the check.
+ROI_V11_FORMULA_SENTINELS = {
+    sheet: [c for c in cells if not (sheet == "⚙️ Program Config" and c == "C28")]
+    for sheet, cells in ROI_FORMULA_SENTINELS.items()
+}
 EST_FORMULA_SENTINELS = {
     "NON-LINEARITY": ["C25"],
     "RISK": ["C21", "C22", "C23"],
@@ -109,7 +118,7 @@ def verify(path: Path, product: str, accept_differences: bool = False) -> tuple[
     if product == "ROI" and "🌍 Market Config" in wb.sheetnames:
         return False, ("This file has a Market Config tab: it looks like the "
                        "Location-Adjusted Edition, not the standard ROI Calculator.")
-    sentinels = {"ROI": ROI_FORMULA_SENTINELS, "LOC": ROI_FORMULA_SENTINELS,
+    sentinels = {"ROI": ROI_V11_FORMULA_SENTINELS, "LOC": ROI_FORMULA_SENTINELS,
                  "EST": EST_FORMULA_SENTINELS}[product]
     broken = []
     for sheet, cells in sentinels.items():
@@ -280,6 +289,32 @@ EST_LLM_COSTS_ROWS = range(15, 25)
 # Writers — operate on an already-verified, already-copied workbook
 # ---------------------------------------------------------------------------
 
+WRITE_COUNT: dict[str, int] = {}
+
+
+def _num(v):
+    """Numbers sent as text ("41400", "12%", "1,250.5") are written as numbers,
+    so the workbook's formulas can calculate with them. Other text is unchanged."""
+    if isinstance(v, str):
+        t = v.strip().replace(",", "")
+        pct = t.endswith("%")
+        if pct:
+            t = t[:-1]
+        try:
+            n = float(t)
+        except ValueError:
+            return v
+        if pct:
+            return n / 100
+        return int(n) if n.is_integer() else n
+    return v
+
+
+def _set(ws, addr, value):
+    ws[addr] = _num(value)
+    WRITE_COUNT[ws.title] = WRITE_COUNT.get(ws.title, 0) + 1
+
+
 def write_field_map(ws, fmap: FieldMap, values: dict) -> list[str]:
     """Writes values into ws per fmap.cells. values keys must match
     fmap.cells keys. Returns list of warnings for keys not found."""
@@ -295,9 +330,9 @@ def write_field_map(ws, fmap: FieldMap, values: dict) -> list[str]:
                 warnings.append(f"Value for '{key}' doesn't match expected {len(addr)}-part field — skipped.")
                 continue
             for a, v in zip(addr, val):
-                ws[a] = v
+                _set(ws, a, v)
         else:
-            ws[addr] = val
+            _set(ws, addr, val)
     return warnings
 
 
@@ -351,9 +386,9 @@ def write_est_inputs(wb, session: dict) -> list[str]:
     rate_overrides = session.get("rate_card_overrides", {})
     for role, row in EST_RATE_CARD_ROWS.items():
         if role in rate_overrides:
-            st[f"C{row}"] = rate_overrides[role].get("daily_rate")
+            _set(st, f"C{row}", rate_overrides[role].get("daily_rate"))
             if "allocation_pct" in rate_overrides[role]:
-                st[f"D{row}"] = rate_overrides[role]["allocation_pct"]
+                _set(st, f"D{row}", rate_overrides[role]["allocation_pct"])
 
     ps = wb[EST_PROJECT_SETUP.sheet]
     warnings += write_field_map(ps, EST_PROJECT_SETUP, session.get("project_setup", {}))
@@ -367,10 +402,10 @@ def write_est_inputs(wb, session: dict) -> list[str]:
             warnings.append(f"Effort row {row} is outside the 36 defined activity rows — skipped.")
             continue
         if "name" in act:
-            ee[f"C{row}"] = act["name"]
+            _set(ee, f"C{row}", act["name"])
         for col in EST_EFFORT_ROLE_COLS:
             if col in act:
-                ee[f"{col}{row}"] = act[col]
+                _set(ee, f"{col}{row}", act[col])
 
     nl = wb[EST_NON_LINEARITY.sheet]
     warnings += write_field_map(nl, EST_NON_LINEARITY, session.get("non_linearity", {}))
@@ -384,7 +419,7 @@ def write_est_inputs(wb, session: dict) -> list[str]:
             continue
         for col, key in zip("BCDEF", ["name", "calls_per_month", "input_tokens", "output_tokens", "pricing_tier"]):
             if key in rowdata:
-                lc[f"{col}{row}"] = rowdata[key]
+                _set(lc, f"{col}{row}", rowdata[key])
 
     return warnings
 
@@ -473,32 +508,54 @@ def main():  # pragma: no cover
     out_dir.mkdir(parents=True, exist_ok=True)
     session = json.loads(Path(args.session).read_text())
 
+    summary = []
+    all_warnings = []
+
     # Assumption Register always gets produced
     rows = session.get("assumption_register_rows", [])
     if openpyxl is not None:
-        write_register_xlsx(rows, out_dir / "Assumption_Register.xlsx", Path(args.logo), args.attribution)
+        reg = out_dir / "Assumption_Register.xlsx"
+        write_register_xlsx(rows, reg, Path(args.logo), args.attribution)
     else:
-        write_register_csv(rows, out_dir / "Assumption_Register.csv")
+        reg = out_dir / "Assumption_Register.csv"
+        write_register_csv(rows, reg)
+    summary.append(f"Assumption Register: {reg} ({len(rows)} rows)")
+
+    def fill(path_arg, product, writer, out_name):
+        if openpyxl is None:
+            summary.append(f"[{product}] not written: openpyxl is not installed. Use the paste-ready tables.")
+            return
+        ok, msg = verify(Path(path_arg), product, args.accept_differences)
+        print(f"[{product}] verify: {ok} — {msg}", file=sys.stderr)
+        if not ok:
+            summary.append(f"[{product}] not written: verification failed: {msg}")
+            return
+        WRITE_COUNT.clear()
+        wb = openpyxl.load_workbook(path_arg)
+        warnings = writer(wb, session)
+        out = out_dir / out_name
+        wb.save(out)
+        cells = sum(WRITE_COUNT.values())
+        by_sheet = ", ".join(f"{k}: {v}" for k, v in WRITE_COUNT.items()) or "none"
+        summary.append(f"[{product}] verified ({msg}). Wrote {cells} input cells ({by_sheet}) to {out}")
+        for w in warnings:
+            all_warnings.append(f"[{product}] {w}")
 
     if args.roi:
-        ok, msg = verify(Path(args.roi), args.product, args.accept_differences)
-        print(f"[{args.product}] verify: {ok} — {msg}", file=sys.stderr)
-        if ok:
-            wb = openpyxl.load_workbook(args.roi)
-            warnings = (write_loc_inputs if args.product == "LOC" else write_roi_inputs)(wb, session)
-            wb.save(out_dir / f"{args.product}_filled.xlsx")
-            for w in warnings:
-                print(f"[{args.product}] warning: {w}", file=sys.stderr)
-
+        fill(args.roi, args.product, write_loc_inputs if args.product == "LOC" else write_roi_inputs,
+             f"{args.product}_filled.xlsx")
     if args.est:
-        ok, msg = verify(Path(args.est), "EST", args.accept_differences)
-        print(f"[EST] verify: {ok} — {msg}", file=sys.stderr)
-        if ok:
-            wb = openpyxl.load_workbook(args.est)
-            warnings = write_est_inputs(wb, session)
-            wb.save(out_dir / "EST_filled.xlsx")
-            for w in warnings:
-                print(f"[EST] warning: {w}", file=sys.stderr)
+        fill(args.est, "EST", write_est_inputs, "EST_filled.xlsx")
+    if not args.roi and not args.est:
+        summary.append("No workbook attached: Assumption Register only. Use the paste-ready tables for the models.")
+
+    print("assume.build output summary")
+    for line in summary:
+        print("- " + line)
+    print(f"Warnings: {len(all_warnings)}")
+    for w in all_warnings:
+        print("- " + w)
+    print("Next: recalculate each filled workbook in Excel or LibreOffice before reading any result.")
 
 
 if __name__ == "__main__":  # pragma: no cover

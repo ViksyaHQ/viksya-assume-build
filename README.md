@@ -39,7 +39,7 @@ Short version: copy this folder to `.claude/skills/assume-build/` (Claude Code o
 
 ## Usage
 
-See [`docs/USER-GUIDE.md`](docs/USER-GUIDE.md). Allow about 30 to 45 minutes for five use cases.
+See [`docs/USER-GUIDE.md`](docs/USER-GUIDE.md). Allow about 30 to 45 minutes for up to five use cases, or 45 to 60 for six to ten.
 
 ## What's in this repo
 
@@ -52,6 +52,7 @@ assets/viksya-logo.png                   Viksya logo
 config/distribution.example.md           Optional purchase link, support contact, attribution
 docs/SETUP-GUIDE.md                      Install on each platform, requirements, troubleshooting
 docs/USER-GUIDE.md                       What a session looks like, good practice, FAQ
+docs/SESSION-FORMAT.md                   Every session JSON key and the workbook cell it writes
 examples/sample-session.json             Illustrative session JSON
 reference/rate-card.md                   Reference rate card (the Estimation Model's stated defaults)
 scripts/build_outputs.py                 Verify, inspect, write, read results, build dashboards

@@ -1,6 +1,6 @@
 # User Guide
 
-What to expect when you run AI Assumption Builder, end to end. Time required: about 30 to 45 minutes for five use cases.
+What to expect when you run AI Assumption Builder, end to end. Time required: about 30 to 45 minutes for up to five use cases, or 45 to 60 for six to ten.
 
 Turns "we have no data" into a sourced Assumption Register and paste-ready inputs for Viksya's ROI and Estimation workbooks. Purchased workbooks are optional here.
 
